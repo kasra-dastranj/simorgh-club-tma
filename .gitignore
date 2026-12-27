@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+data/
+*.db
+*.db-*
+*.sqlite*
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+/dist/
+.vinext/
+.cloudflare/
+.wrangler/
+tsconfig.tsbuildinfo
