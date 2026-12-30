@@ -15,7 +15,14 @@ export function getPeakImage(peak?: Pick<Peak, "slug" | "range" | "elevation"> |
   if (!peak) return PEAK_IMAGES.damavand;
   const slug = peak.slug || "";
   if (slug === "damavand" || slug === "taftan") return PEAK_IMAGES.damavand;
-  if (slug === "sabalan" || slug === "kamal-sahand" || slug === "owrin" || slug === "belqeys") {
+  if (
+    slug === "sabalan" ||
+    slug === "kamal-sahand" ||
+    slug === "owrin" ||
+    slug === "belqeys" ||
+    peak.range?.includes("آذربایجان") ||
+    peak.range?.includes("تالش")
+  ) {
     return PEAK_IMAGES.sabalan;
   }
   if (

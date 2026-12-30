@@ -156,7 +156,7 @@ async function syncPeaksCatalog(db: D1Database): Promise<void> {
   const peakCountRow = await db.prepare("SELECT COUNT(*) as c FROM peaks").first<{ c: number }>();
   if (peakCountRow && Number(peakCountRow.c) >= IRAN_PEAKS.length) return;
 
-  const CHUNK_SIZE = 40;
+  const CHUNK_SIZE = 60;
   for (let i = 0; i < IRAN_PEAKS.length; i += CHUNK_SIZE) {
     const chunk = IRAN_PEAKS.slice(i, i + CHUNK_SIZE);
     const peakStmts = chunk.map((p) =>

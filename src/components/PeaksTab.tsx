@@ -21,9 +21,35 @@ type FilterMode =
   | "mazandaran"
   | "tehran_alborz"
   | "khorasan"
+  | "zagros"
+  | "northwest"
+  | "north_east"
   | "4000m"
   | "summited"
   | "remaining";
+
+const ZAGROS_PROVINCES = new Set([
+  "لرستان",
+  "همدان",
+  "کرمانشاه",
+  "کردستان",
+  "ایلام",
+  "چهارمحال و بختیاری",
+  "کهگیلویه و بویراحمد",
+  "فارس",
+  "خوزستان",
+  "اصفهان",
+  "مرکزی",
+]);
+
+const NORTHWEST_PROVINCES = new Set([
+  "آذربایجان غربی",
+  "آذربایجان شرقی",
+  "اردبیل",
+  "زنجان",
+]);
+
+const GILAN_GOLESTAN_SEMNAN = new Set(["گیلان", "گلستان", "سمنان"]);
 
 function normalizeFaSearch(text: string): string {
   return text
@@ -59,12 +85,26 @@ export function PeaksTab({
     [peaks]
   );
   const tehranAlborzCount = useMemo(
-    () => peaks.filter((p) => p.province === "تهران" || p.province === "البرز").length,
+    () =>
+      peaks.filter(
+        (p) => p.province === "تهران" || p.province === "البرز" || p.province === "قزوین"
+      ).length,
     [peaks]
   );
   const khorasanCount = useMemo(
-    () =>
-      peaks.filter((p) => p.province.includes("خراسان")).length,
+    () => peaks.filter((p) => p.province.includes("خراسان")).length,
+    [peaks]
+  );
+  const zagrosCount = useMemo(
+    () => peaks.filter((p) => ZAGROS_PROVINCES.has(p.province)).length,
+    [peaks]
+  );
+  const northwestCount = useMemo(
+    () => peaks.filter((p) => NORTHWEST_PROVINCES.has(p.province)).length,
+    [peaks]
+  );
+  const northEastCount = useMemo(
+    () => peaks.filter((p) => GILAN_GOLESTAN_SEMNAN.has(p.province)).length,
     [peaks]
   );
 
@@ -73,9 +113,17 @@ export function PeaksTab({
     return peaks.filter((p) => {
       if (filter === "simorgh" && !p.isSimorgh) return false;
       if (filter === "mazandaran" && p.province !== "مازندران") return false;
-      if (filter === "tehran_alborz" && p.province !== "تهران" && p.province !== "البرز")
+      if (
+        filter === "tehran_alborz" &&
+        p.province !== "تهران" &&
+        p.province !== "البرز" &&
+        p.province !== "قزوین"
+      )
         return false;
       if (filter === "khorasan" && !p.province.includes("خراسان")) return false;
+      if (filter === "zagros" && !ZAGROS_PROVINCES.has(p.province)) return false;
+      if (filter === "northwest" && !NORTHWEST_PROVINCES.has(p.province)) return false;
+      if (filter === "north_east" && !GILAN_GOLESTAN_SEMNAN.has(p.province)) return false;
       if (filter === "4000m" && p.elevation < 4000) return false;
       if (filter === "summited" && !summitedPeakIds.has(p.id)) return false;
       if (filter === "remaining" && summitedPeakIds.has(p.id)) return false;
@@ -156,10 +204,13 @@ export function PeaksTab({
         {(
           [
             ["simorgh", `طرح سیمرغ (${formatPersianNumber(simorghPeaks.length)})`],
-            ["mazandaran", `مازندران (${formatPersianNumber(mazandaranCount)})`],
-            ["tehran_alborz", `تهران و البرز (${formatPersianNumber(tehranAlborzCount)})`],
-            ["khorasan", `خراسان (${formatPersianNumber(khorasanCount)})`],
             ["all", `همه (${formatPersianNumber(peaks.length)})`],
+            ["tehran_alborz", `تهران و البرز (${formatPersianNumber(tehranAlborzCount)})`],
+            ["mazandaran", `مازندران (${formatPersianNumber(mazandaranCount)})`],
+            ["zagros", `لرستان و زاگرس (${formatPersianNumber(zagrosCount)})`],
+            ["khorasan", `خراسان (${formatPersianNumber(khorasanCount)})`],
+            ["north_east", `گیلان، گلستان و سمنان (${formatPersianNumber(northEastCount)})`],
+            ["northwest", `آذربایجان و زنجان (${formatPersianNumber(northwestCount)})`],
             ["4000m", "+۴۰۰۰ متر"],
             ["summited", "فتح‌شده"],
           ] as Array<[FilterMode, string]>
